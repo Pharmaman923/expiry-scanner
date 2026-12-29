@@ -1,7 +1,7 @@
-import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=8';
-import { parseExpiry } from './lib/parse.js?v=8';
-import { Voice } from './lib/speech.js?v=8';
-import * as db from './lib/db.js?v=8';
+import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=9';
+import { parseExpiry } from './lib/parse.js?v=9';
+import { Voice } from './lib/speech.js?v=9';
+import * as db from './lib/db.js?v=9';
 
 /* ------------------------------------------------------------------ i18n */
 const MONTHS_AR = ['', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -347,6 +347,9 @@ function setRing(p) {
 
 function showResult(rec, fresh) {
   show('result');
+  // a previous failed read leaves the button in "pick it myself" mode: reset it
+  $('result-date').style.fontSize = '';
+  $('btn-save').innerHTML = '✔ <span>' + t('save') + '</span>';
   $('result-date').textContent = dateText(rec);
   $('result-sub').textContent = dateSub(rec);
   $('result-sub').hidden = voiceMode === 'numbers';
