@@ -1,7 +1,7 @@
-import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=6';
-import { parseExpiry } from './lib/parse.js?v=6';
-import { Voice } from './lib/speech.js?v=6';
-import * as db from './lib/db.js?v=6';
+import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=7';
+import { parseExpiry } from './lib/parse.js?v=7';
+import { Voice } from './lib/speech.js?v=7';
+import * as db from './lib/db.js?v=7';
 
 /* ------------------------------------------------------------------ i18n */
 const MONTHS_AR = ['', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -20,6 +20,7 @@ const I18N = {
     ok: 'التاريخ صح', diff: 'فيه اختلاف', saved: 'اتحفظ', settings: 'إعدادات', lang: 'اللغة',
     testVoice: 'اختبار الصوت', clearAll: 'امسح كل التواريخ', sure: 'متأكد؟', about: 'التطبيق بيشتغل من غير إنترنت بعد أول مرة.',
     readAs: 'اللي اتقرأ', storedAs: 'المحفوظ', scannedOn: 'اتصور',
+    voiceModeLabel: 'نطق التاريخ', modeNames: 'بأسماء الشهور', modeNumbers: 'بأرقام',
   },
   en: {
     title: 'Expiry date', scan: 'Photograph the box', gallery: 'From phone photos',
@@ -33,10 +34,13 @@ const I18N = {
     ok: 'The date is correct', diff: 'They differ', saved: 'Saved', settings: 'Settings', lang: 'Language',
     testVoice: 'Test the voice', clearAll: 'Delete all dates', sure: 'Sure?', about: 'Works offline after the first load.',
     readAs: 'Read as', storedAs: 'Saved', scannedOn: 'Photo',
+    voiceModeLabel: 'Spoken date', modeNames: 'Month names', modeNumbers: 'Numbers',
   },
 };
 
 let lang = localStorage.getItem('expiry.lang') === 'en' ? 'en' : 'ar';
+// spoken month: 'names' (نوفمبر) or 'numbers' (شهر ١١)
+let voiceMode = localStorage.getItem('expiry.voiceMode') === 'numbers' ? 'numbers' : 'names';
 const t = (k) => (I18N[lang][k] ?? I18N.ar[k] ?? k);
 
 /* --------------------------------------------------------------- helpers */
@@ -53,9 +57,9 @@ function dateText(d) {
   if (!d || !d.y) return '—';
   const parts = [];
   if (d.d) parts.push(num(d.d));
-  if (d.m) parts.push(monthName(d.m));
+  if (d.m) parts.push(voiceMode === 'numbers' ? num(d.m) : monthName(d.m));
   parts.push(num(d.y));
-  return parts.join(' ');
+  return parts.join(voiceMode === 'numbers' ? ' / ' : ' ');
 }
 
 function dateSub(d) {
@@ -79,10 +83,15 @@ function statusOf(d) {
   return 'safe';
 }
 
+// "شهر ١١" when numbers are chosen, "نوفمبر" when names are
+function monthSeq(m) {
+  return voiceMode === 'numbers' ? ['w_month', 'd' + m] : ['m' + m];
+}
+
 function speechSeq(d) {
   const seq = ['w_expiry'];
   if (d.d) seq.push('w_day', 'd' + d.d);
-  if (d.m) seq.push('m' + d.m);
+  if (d.m) seq.push(...monthSeq(d.m));
   seq.push('y' + d.y);
   const st = statusOf(d);
   if (st === 'expired') seq.push('st_expired');
@@ -263,6 +272,11 @@ function applyLang() {
   for (const b of document.querySelectorAll('#lang-seg button')) {
     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   }
+  $('voice-mode-label').textContent = t('voiceModeLabel');
+  for (const b of document.querySelectorAll('#mode-seg button')) {
+    b.textContent = b.dataset.mode === 'names' ? t('modeNames') : t('modeNumbers');
+    b.setAttribute('aria-pressed', String(b.dataset.mode === voiceMode));
+  }
   renderList();
 }
 
@@ -429,12 +443,12 @@ function startManual() {
   mg.innerHTML = '';
   for (let m = 1; m <= 12; m++) {
     const b = document.createElement('button');
-    b.textContent = monthName(m);
+    b.textContent = voiceMode === 'numbers' ? num(m) : monthName(m);
     b.addEventListener('click', () => {
       manual.m = m;
       for (const x of mg.children) x.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-pressed', 'true');
-      voice.say(['m' + m]);
+      voice.say(monthSeq(m));
     });
     mg.appendChild(b);
   }
@@ -557,6 +571,18 @@ for (const b of document.querySelectorAll('#lang-seg button')) {
     applyLang();
   });
 }
+for (const b of document.querySelectorAll('#mode-seg button')) {
+  b.addEventListener('click', async () => {
+    voiceMode = b.dataset.mode === 'numbers' ? 'numbers' : 'names';
+    localStorage.setItem('expiry.voiceMode', voiceMode);
+    applyLang();
+    await renderList();
+    await voice.unlock();
+    const now = new Date();
+    voice.say(speechSeq({ y: now.getFullYear() + 2, m: ((now.getMonth() + 5) % 12) + 1, d: null }));
+  });
+}
+
 $('btn-test-voice').addEventListener('click', async () => {
   await voice.unlock();
   const now = new Date();
@@ -577,6 +603,10 @@ $('btn-clear').addEventListener('click', async () => {
   $('clear-label').textContent = t('clearAll');
   toast(t('deleted'));
 });
+
+if (location.search.includes('debug')) {
+  window.__debug = { speechSeq, dateText, monthSeq, mode: () => voiceMode, lang: () => lang };
+}
 
 /* ----------------------------------------------------------------- boot */
 applyLang();
