@@ -1,7 +1,7 @@
-import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=5';
-import { parseExpiry } from './lib/parse.js?v=5';
-import { Voice } from './lib/speech.js?v=5';
-import * as db from './lib/db.js?v=5';
+import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=6';
+import { parseExpiry } from './lib/parse.js?v=6';
+import { Voice } from './lib/speech.js?v=6';
+import * as db from './lib/db.js?v=6';
 
 /* ------------------------------------------------------------------ i18n */
 const MONTHS_AR = ['', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -82,8 +82,8 @@ function statusOf(d) {
 function speechSeq(d) {
   const seq = ['w_expiry'];
   if (d.d) seq.push('w_day', 'd' + d.d);
-  if (d.m) seq.push('w_month', 'm' + d.m);
-  seq.push('w_year', 'y' + d.y);
+  if (d.m) seq.push('m' + d.m);
+  seq.push('y' + d.y);
   const st = statusOf(d);
   if (st === 'expired') seq.push('st_expired');
   else if (st === 'soon') {
@@ -307,7 +307,6 @@ async function handleFile(file) {
   show('scanning');
   setRing(0.02);
   $('scanning-title').textContent = t('scanning');
-  voice.say(['ui_wait']);
   try {
     const bitmap = await createImageBitmap(file);
     const { result, pass, texts } = await readPhoto(bitmap, (p) => setRing(Math.max(0.03, p * 0.9)), () => cancelFlag);
@@ -343,7 +342,7 @@ function showResult(rec, fresh) {
   $('result-photo').src = rec.thumb || '';
   $('result-photo').hidden = !rec.thumb;
   $('btn-save').dataset.fresh = fresh ? '1' : '0';
-  voice.say(speechSeq(rec).concat(fresh ? ['ui_confirm'] : []));
+  voice.say(speechSeq(rec));
 }
 
 function leftText(rec) {
@@ -372,7 +371,6 @@ function showFailed() {
 /* --------------------------------------------------------------- actions */
 $('btn-scan').addEventListener('click', async () => {
   await voice.unlock();
-  voice.preload(['ui_tap']);
   $('file-cam').click();
 });
 $('btn-gallery').addEventListener('click', async () => {
@@ -414,7 +412,6 @@ $('btn-save').addEventListener('click', async () => {
   await db.put(rec);
   await renderList();
   toast(t('saved'));
-  voice.say(['ui_saved']);
   $('result-date').style.fontSize = '';
   $('btn-save').innerHTML = '✔ <span id="save-label">' + t('save') + '</span>';
   setTimeout(() => show(null), 500);
@@ -511,7 +508,6 @@ $('btn-verify').addEventListener('click', async () => {
   const btn = $('btn-verify');
   btn.disabled = true;
   $('verify-label').textContent = t('verifying');
-  voice.say(['ui_verify']);
   try {
     const bitmap = await createImageBitmap(detailRec.photo);
     const { result } = await readPhoto(bitmap, () => {}, () => false);
@@ -548,7 +544,6 @@ $('btn-delete').addEventListener('click', async () => {
   await db.del(detailRec.id);
   await renderList();
   toast(t('deleted'));
-  voice.say(['ui_deleted']);
   show(null);
 });
 
@@ -585,7 +580,7 @@ $('btn-clear').addEventListener('click', async () => {
 
 /* ----------------------------------------------------------------- boot */
 applyLang();
-voice.preload(['ui_tap', 'w_expiry', 'w_month', 'w_year']);
+voice.preload(['w_expiry']);
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
