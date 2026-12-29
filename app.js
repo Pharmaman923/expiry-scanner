@@ -1,7 +1,7 @@
-import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=7';
-import { parseExpiry } from './lib/parse.js?v=7';
-import { Voice } from './lib/speech.js?v=7';
-import * as db from './lib/db.js?v=7';
+import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=8';
+import { parseExpiry } from './lib/parse.js?v=8';
+import { Voice } from './lib/speech.js?v=8';
+import * as db from './lib/db.js?v=8';
 
 /* ------------------------------------------------------------------ i18n */
 const MONTHS_AR = ['', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -349,6 +349,7 @@ function showResult(rec, fresh) {
   show('result');
   $('result-date').textContent = dateText(rec);
   $('result-sub').textContent = dateSub(rec);
+  $('result-sub').hidden = voiceMode === 'numbers';
   const pill = $('result-pill');
   const st = statusOf(rec);
   pill.className = 'pill ' + st;
@@ -496,6 +497,7 @@ async function openDetail(rec) {
   show('detail');
   $('detail-date').textContent = dateText(rec);
   $('detail-sub').textContent = dateSub(rec);
+  $('detail-sub').hidden = voiceMode === 'numbers';
   const pill = $('detail-pill');
   const st = statusOf(rec);
   pill.className = 'pill ' + st;
