@@ -1,7 +1,7 @@
-import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=4';
-import { parseExpiry } from './lib/parse.js?v=4';
-import { Voice } from './lib/speech.js?v=4';
-import * as db from './lib/db.js?v=4';
+import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=5';
+import { parseExpiry } from './lib/parse.js?v=5';
+import { Voice } from './lib/speech.js?v=5';
+import * as db from './lib/db.js?v=5';
 
 /* ------------------------------------------------------------------ i18n */
 const MONTHS_AR = ['', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
