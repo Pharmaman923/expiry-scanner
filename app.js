@@ -1,7 +1,7 @@
-import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=3';
-import { parseExpiry } from './lib/parse.js?v=3';
-import { Voice } from './lib/speech.js?v=3';
-import * as db from './lib/db.js?v=3';
+import { toGray, prepareRegion, REGIONS, toRGBA } from './lib/prep.js?v=4';
+import { parseExpiry } from './lib/parse.js?v=4';
+import { Voice } from './lib/speech.js?v=4';
+import * as db from './lib/db.js?v=4';
 
 /* ------------------------------------------------------------------ i18n */
 const MONTHS_AR = ['', 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -284,7 +284,7 @@ async function renderList() {
     const btn = document.createElement('button');
     btn.className = 'card';
     btn.innerHTML = `
-      <img src="${r.thumb || ''}" alt="">
+      ${r.thumb ? `<img src="${r.thumb}" alt="">` : `<span class="nothumb">✎</span>`}
       <span class="when">
         <b>${dateText(r)}</b>
         <small>${dateSub(r)}</small>

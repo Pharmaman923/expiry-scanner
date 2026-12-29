@@ -41,6 +41,8 @@ body {
   overscroll-behavior-y: contain;
 }
 
+[hidden] { display: none !important; }
+
 button { font-family: inherit; border: 0; background: none; color: inherit; cursor: pointer; }
 h1, h2, h3, p { margin: 0; }
 
@@ -136,6 +138,10 @@ h1, h2, h3, p { margin: 0; }
   text-align: start;
 }
 .card:active { transform: scale(0.985); border-color: var(--copper); }
+.card .nothumb {
+  width: 66px; height: 66px; border-radius: 18px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--copper-2); font-size: 26px;
+}
 .card img { width: 66px; height: 66px; border-radius: 18px; object-fit: cover; background: var(--surface-2); }
 .card .when { display: flex; flex-direction: column; gap: 2px; }
 .card .when b { font-size: 22px; font-weight: 800; }
